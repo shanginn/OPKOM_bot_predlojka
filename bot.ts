@@ -18,7 +18,11 @@ if (!token) {
     throw new Error('TELEGRAM_BOT_TOKEN must be provided!')
 }
 
-const bot = new Telegraf(token)
+const apiRoot = (process.env.TELEGRAM_API_URL ?? 'https://api.telegram.org').trim().replace(/\/+$/, '')
+if (!['https://api.telegram.org', 'https://api.phenogram.io'].includes(apiRoot)) {
+    throw new Error('TELEGRAM_API_URL must be the official or Phenogram HTTPS origin')
+}
+const bot = new Telegraf(token, { telegram: { apiRoot } })
 
 bot.action(['👍', '👎'], async (ctx) => {
     const query = ctx.callbackQuery as CallbackQuery.DataQuery;
